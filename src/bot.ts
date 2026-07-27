@@ -6,7 +6,19 @@ import type { StorageAdapter } from "grammy";
 // bot grows. Durable domain data must NOT live here — use the toolkit's
 // persistent storage (see AGENTS.md).
 export interface Session {
-  // example: step?: "awaiting_amount";
+  step?: "idle" | "flight-origin" | "flight-destination" | "flight-dates" | "flight-passengers" | "hotel-destination" | "hotel-dates" | "hotel-party" | "experience-location" | "experience-dates" | "experience-party" | "profile-name" | "profile-contact" | "owner-expiry";
+  draft?: {
+    kind: "flight" | "hotel" | "experience";
+    origin?: string;
+    destination?: string;
+    location?: string;
+    dates?: string;
+    passengers?: number;
+    rooms?: number;
+    guests?: number;
+    participants?: number;
+  };
+  profileName?: string;
 }
 
 export type Ctx = BotContext<Session>;
