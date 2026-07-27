@@ -1,13 +1,13 @@
 [
   {
-    "name": "Hotels",
+    "name": "hotel search starts with its destination",
     "steps": [
       {
         "expect": [
           {
-            "method": "sendMessage",
+            "method": "editMessageText",
             "payload": {
-              "text": "Search for hotel options"
+              "text": "Where would you like to stay?\nType a city or region."
             }
           }
         ],

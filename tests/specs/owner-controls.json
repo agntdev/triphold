@@ -1,0 +1,6 @@
+[
+  { "name": "planner controls are reachable", "steps": [
+    { "send": { "callback": "owner:controls" }, "expect": [{ "method": "editMessageText", "payload": { "text": "Set how long holds last, or check active holds for this planner." } }] },
+    { "send": { "callback": "owner:duration" }, "expect": [{ "method": "editMessageText", "payload": { "text": "How many hours should a hold last?\nThe default is 24 hours." } }] }
+  ] }
+]

@@ -51,6 +51,10 @@ interface Reminder {
   text: string;
 }
 
+interface HolidaySearch { kind: string; summary: string; at: number }
+interface HolidayHold { summary: string; expiresAt: number }
+interface HolidayConfig { adminChatId?: number; expiryHours?: number; holds: HolidayHold[] }
+
 /**
  * createDurableSessionStorage — a grammY StorageAdapter that routes each session
  * key to its own ChatDO instance. Pass to buildBot({ storage }) in the Worker.
@@ -152,6 +156,43 @@ export class ChatDO {
       await this.state.storage.put("reminders", list);
       await this.rearm(list);
       return new Response(null, { status: 204 });
+    }
+
+    // Explicit durable domain records for the holiday planner. Each DO is a
+    // serialized scope, so read/modify/write operations are atomic without a
+    // Redis scan or process-local cache.
+    if (url.pathname === "/holiday" && request.method === "POST") {
+      const body = (await request.json()) as Record<string, unknown>;
+      if (body.op === "search") {
+        const searches = (await this.state.storage.get<HolidaySearch[]>("holiday:searches")) ?? [];
+        const search = body.search as HolidaySearch;
+        await this.state.storage.put("holiday:searches", [search, ...searches].slice(0, 10));
+        return Response.json({ ok: true });
+      }
+      if (body.op === "recent") {
+        return Response.json((await this.state.storage.get<HolidaySearch[]>("holiday:searches")) ?? []);
+      }
+      if (body.op === "profile") {
+        await this.state.storage.put("holiday:profile", body.profile);
+        return Response.json({ ok: true });
+      }
+      if (body.op === "configure") {
+        const config = (await this.state.storage.get<HolidayConfig>("holiday:config")) ?? { holds: [] };
+        const chatId = body.chatId as number;
+        if (config.adminChatId !== undefined && config.adminChatId !== chatId) return Response.json("owned");
+        config.adminChatId = chatId;
+        config.expiryHours = body.expiryHours as number;
+        await this.state.storage.put("holiday:config", config);
+        return Response.json("saved");
+      }
+      if (body.op === "active") {
+        const config = (await this.state.storage.get<HolidayConfig>("holiday:config")) ?? { holds: [] };
+        const chatId = body.chatId as number;
+        const at = body.at as number;
+        config.holds = config.holds.filter((hold) => hold.expiresAt > at);
+        await this.state.storage.put("holiday:config", config);
+        return Response.json({ authorized: config.adminChatId === chatId, holds: config.holds });
+      }
     }
 
     return new Response("not found", { status: 404 });

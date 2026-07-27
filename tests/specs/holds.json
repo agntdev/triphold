@@ -1,0 +1,8 @@
+[
+  { "name": "a hold needs a selected live option", "steps": [
+    { "send": { "callback": "hold:place" }, "expect": [{ "method": "editMessageText", "payload": { "text": "Choose a live option before placing a hold.\nTry your search again when partner availability is back." } }] }
+  ] },
+  { "name": "an expired hold is explained", "steps": [
+    { "send": { "callback": "hold:expiry" }, "expect": [{ "method": "editMessageText", "payload": { "text": "Your hold has expired, so the option is no longer reserved.\nSearch again to see what’s available now." } }] }
+  ] }
+]

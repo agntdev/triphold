@@ -1,13 +1,13 @@
 [
   {
-    "name": "Experiences",
+    "name": "experience search starts with its location",
     "steps": [
       {
         "expect": [
           {
-            "method": "sendMessage",
+            "method": "editMessageText",
             "payload": {
-              "text": "Search for local experience options"
+              "text": "Where would you like to explore?\nType a city or region."
             }
           }
         ],
